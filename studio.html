@@ -699,6 +699,13 @@ h1 .f-c{font-variation-settings:"opsz" 96,"wdth" 75,"wght" 800}
 .stage,.finder,.qb,.fs,.fxp,.studio{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.lb-on .aura,html.vid-on .aura{display:none}
 .lb-body video{box-shadow:none;border-radius:0}
+.sk{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,.6));line-height:1}
+.sk button{width:22px;height:22px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.92);cursor:pointer;position:relative;padding:0}
+.sk button.p::after{content:"";position:absolute;left:8px;top:6px;border-left:8px solid #1b2140;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.sk button.q::after{content:"";position:absolute;left:6px;top:6px;width:3px;height:10px;background:#1b2140;box-shadow:6px 0 0 #1b2140}
+.sk input{flex:1;min-width:0;height:4px;accent-color:#fff;cursor:pointer}
+.sel video{transform:translateZ(0)}
+.vct:has(.sk) .pl,.vct:has(.sk)::after{display:none}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1108,6 +1115,23 @@ function ratioLabel(w, h) {
 function img(it, thumb, extra = '') {
   return `<img ${it.tp ? 'class="tp" ' : ''}src="${it.an || (thumb ? it.t : it.f)}" width="${thumb ? it.tw : it.w}" height="${thumb ? it.th : it.h}" alt="${esc(it.title)}" ${extra}>`;
 }
+function addSeek(root) {
+  $$('.sel video', root).forEach(v => {
+    const sel = v.closest('.sel'); if (!sel || sel.querySelector('.sk')) return;
+    const bar = document.createElement('div'); bar.className = 'sk';
+    bar.innerHTML = '<button type="button" aria-label="Play/Pause"></button><input type="range" min="0" max="1000" value="0" aria-label="Seek">';
+    const btn = bar.firstChild, rg = bar.lastChild; let drag = false;
+    const sync = () => { btn.className = v.paused ? 'p' : 'q'; };
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    v.addEventListener('timeupdate', () => { if (!drag && v.duration) rg.value = Math.round(v.currentTime / v.duration * 1000); });
+    rg.addEventListener('input', () => { drag = true; if (v.duration) v.currentTime = rg.value / 1000 * v.duration; });
+    rg.addEventListener('change', () => { drag = false; });
+    btn.addEventListener('click', () => { v.paused ? v.play() : v.pause(); });
+    ['click', 'pointerdown', 'mousedown', 'touchstart'].forEach(e => bar.addEventListener(e, ev => ev.stopPropagation()));
+    sel.appendChild(bar);
+    const pl = sel.querySelector('.play'); if (pl) pl.remove();
+  });
+}
 function swapVid(root, it) {
   if (!it || !it.v || !root) return;
   $$('img', root).forEach(im => {
@@ -1352,7 +1376,7 @@ function renderCanvas() {
   if (c.soon) { art.innerHTML = `<div class="soonbox"><div>${SOON[c.k]}<h3>${L(c.n, c.th)}</h3><p>${L('Projects will land here. This tool is ready for them.', 'งานในหมวดนี้จะมาลงที่นี่ เครื่องมือพร้อมแล้ว')}</p>${(c.list || []).length ? `<p class="sl">${c.list.join(' · ')}</p>` : ''}</div></div>`; renderInsp(null); return; }
   const it = list[S.i];
   if (!it) { art.innerHTML = '<div class="soonbox"><div><h3>' + L('All AI-assisted', 'ใช้ AI ช่วยทั้งหมด') + '</h3><p>' + L('Turn on "Show AI-assisted" to see this tool.', 'เปิด "Show AI-assisted" เพื่อดูหมวดนี้') + '</p></div></div>'; renderInsp(null); return; }
-  art.innerHTML = MOCKS[mockOf(it)](it, list); swapVid(art, it);
+  art.innerHTML = MOCKS[mockOf(it)](it, list); swapVid(art, it); addSeek(art);
   const pl = $('#phList'); const on = pl && $('.ph-row.on', pl);
   if (on) pl.scrollTop = on.offsetTop - pl.clientHeight / 2 + on.clientHeight / 2;
   renderInsp(it);
