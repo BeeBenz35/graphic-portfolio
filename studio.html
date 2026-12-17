@@ -695,6 +695,10 @@ h1 .f-c{font-variation-settings:"opsz" 96,"wdth" 75,"wght" 800}
 .lb-body video{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .sel video{display:block;max-width:100%;height:auto}.play{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(20,22,40,.62);pointer-events:none}.play::after{content:'';position:absolute;left:13px;top:10px;border-left:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent}.lyr .vtag{position:absolute;left:4px;bottom:4px;font:600 8px/1 var(--mono);background:#14141A;color:#fff;padding:2px 4px;border-radius:4px}
 #lbImg.tp{background:conic-gradient(#EEF0F8 25%,#fff 0 50%,#EEF0F8 0 75%,#fff 0) 0 0/18px 18px}
+/* perf: no live blur behind playing video */
+.stage,.finder,.qb,.fs,.fxp,.studio{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.lb-on .aura,html.vid-on .aura{display:none}
+.lb-body video{box-shadow:none;border-radius:0}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1171,10 +1175,10 @@ function lbShow() {
 }
 function openLB(list, i, opener) {
   LB.list = list; LB.i = i; LB.opener = opener || document.activeElement;
-  lb.hidden = false; document.body.style.overflow = 'hidden'; lbShow(); $('#lbX').focus(); if (EMB) { EMB_LB = true; parent.postMessage({ sw: 'lb', open: true }, '*'); }
+  lb.hidden = false; document.documentElement.classList.add('lb-on'); document.body.style.overflow = 'hidden'; lbShow(); $('#lbX').focus(); if (EMB) { EMB_LB = true; parent.postMessage({ sw: 'lb', open: true }, '*'); }
 }
 let EMB_LB = false;
-function closeLB() { if (EMB && EMB_LB) { EMB_LB = false; parent.postMessage({ sw: 'lb', open: false }, '*'); } lb.hidden = true; document.body.style.overflow = ''; $('#lbImg').removeAttribute('src'); $('#lbVid').pause(); if (LB.opener && LB.opener.focus) LB.opener.focus(); }
+function closeLB() { if (EMB && EMB_LB) { EMB_LB = false; parent.postMessage({ sw: 'lb', open: false }, '*'); } lb.hidden = true; document.documentElement.classList.remove('lb-on'); document.body.style.overflow = ''; $('#lbImg').removeAttribute('src'); $('#lbVid').pause(); if (LB.opener && LB.opener.focus) LB.opener.focus(); }
 function stepLB(d) { LB.i = (LB.i + d + LB.list.length) % LB.list.length; lbShow(); }
 $('#lbX').addEventListener('click', closeLB);
 $('#lbP').addEventListener('click', () => stepLB(-1));
@@ -1676,6 +1680,10 @@ if (EMB) {
   addEventListener('keydown', e => { const k = e.key.toLowerCase(); if ((k === 'i' || k === 'z') && !e.ctrlKey && !e.metaKey && !e.altKey || ((e.ctrlKey || e.metaKey) && k === 'k')) e.stopImmediatePropagation(); }, true);
   tidy(); tidyI();
 })();
+</script>
+<script>
+['play','playing'].forEach(e=>document.addEventListener(e,()=>document.documentElement.classList.add('vid-on'),true));
+['pause','ended'].forEach(e=>document.addEventListener(e,()=>{if(![...document.querySelectorAll('video')].some(v=>!v.paused&&!v.hidden))document.documentElement.classList.remove('vid-on')},true));
 </script>
 </body>
 </html>

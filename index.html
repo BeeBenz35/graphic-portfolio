@@ -717,6 +717,7 @@ html[lang=th] .qt blockquote{letter-spacing:-.01em;line-height:1.3}
   .gd .btn{width:auto;padding:7px 16px;font-size:13px}
   .gd-btn{margin-bottom:10px}
 }
+body.lbo *{animation-play-state:paused!important}
 </style>
 <meta name="description" content="Graphic Designer portfolio — social ads, LINE OA, motion graphics and more."><meta property="og:title" content="Suwimon Choosaengkit — Graphic Designer Portfolio"><meta property="og:type" content="website"></head>
 <body>
@@ -1057,7 +1058,7 @@ addEventListener('message', e => {
   if (e.source !== SF.contentWindow) return; const d = e.data || {};
   if (d.sw === 'h' && d.h) { SF.style.height = d.h + 'px'; if (!SF.classList.contains('full')) SF.parentNode.style.minHeight = d.h + 'px'; }
   if (d.sw === 'ready') studioMsg({ sw: 'lang', l: LANG });
-  if (d.sw === 'lb') { const w = SF.parentNode; if (d.open) { w.style.height = SF.offsetHeight + 'px'; SF.classList.add('full'); document.body.style.overflow = 'hidden'; } else { SF.classList.remove('full'); w.style.height = ''; document.body.style.overflow = ''; } }
+  if (d.sw === 'lb') { const w = SF.parentNode; if (d.open) { w.style.height = SF.offsetHeight + 'px'; SF.classList.add('full'); document.body.classList.add('lbo'); document.body.style.overflow = 'hidden'; } else { SF.classList.remove('full'); document.body.classList.remove('lbo'); w.style.height = ''; document.body.style.overflow = ''; } }
 });
 
 /* hero type play + band */
